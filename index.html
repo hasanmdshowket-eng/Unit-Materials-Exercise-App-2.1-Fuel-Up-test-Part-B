@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 3: Materials - Interactive Exercises</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-docx-js/0.3.1/html-docx.js"></script>
+    <style>
+        body {
+            font-family: 'Lora', serif;
+            background-color: #f0f4f8;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .quiz-container {
+            transition: transform 0.5s ease-in-out, opacity 0.5s ease-in-out;
+        }
+        .slide-out {
+            transform: translateX(-100%);
+            opacity: 0;
+        }
+        .slide-in {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .option-btn.selected {
+            background-color: #4f46e5;
+            color: white;
+            border-color: #4f46e5;
+        }
+        .modal {
+            display: none; /* Hidden by default */
+        }
+        .modal.active {
+            display: flex; /* Show when active */
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+
+    <div id="app-container" class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+        <!-- Header Section -->
+        <header class="bg-white rounded-xl shadow-lg p-6 mb-8 border-t-4 border-indigo-500">
+            <div class="text-center">
+                <h1 class="text-2xl md:text-3xl font-bold text-indigo-700">SMBP, CHS, Phitsanulok, Thailand, 65000</h1>
+                <p class="text-slate-600 mt-1">Grade 9 Science - Unit 3: Materials (Final, Term 1, 2025)</p>
+                <p class="text-slate-500 text-sm mt-2">Teacher: MD Showket Hasan</p>
+            </div>
+            <div id="student-info-form" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+                <input id="student-name" type="text" placeholder="Enter Your Name" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                <input id="student-number" type="text" placeholder="Enter Your Number" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+                <input id="student-grade" type="text" placeholder="Enter Your Grade" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+        </header>
+
+        <!-- Quiz Area -->
+        <main id="quiz-area" class="relative">
+            <div id="quiz-container" class="bg-white rounded-xl shadow-lg p-6 md:p-8 min-h-[400px] flex flex-col justify-between">
+                <!-- Dynamic Content Goes Here -->
+            </div>
+
+            <!-- Navigation -->
+            <div id="navigation-controls" class="flex justify-between items-center mt-6">
+                <button id="prev-btn" class="bg-slate-300 hover:bg-slate-400 text-slate-800 font-bold py-2 px-6 rounded-lg transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                    Back
+                </button>
+                <div id="progress-indicator" class="text-slate-600 font-medium"></div>
+                <button id="next-btn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition shadow-md">
+                    Next
+                </button>
+                <button id="finish-btn" class="hidden bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-6 rounded-lg transition shadow-md">
+                    Finish & See Report 🏆
+                </button>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Report Modal -->
+    <div id="report-modal" class="modal fixed inset-0 bg-black bg-opacity-60 items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col">
+            <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-indigo-700">Your Performance Report 📊</h2>
+                <button id="close-modal-btn" class="text-slate-500 hover:text-slate-800 text-3xl">&times;</button>
+            </div>
+            <div id="report-content" class="p-6 md:p-8 overflow-y-auto">
+                <!-- Report details will be injected here -->
+            </div>
+            <div class="p-6 bg-slate-50 border-t border-slate-200 rounded-b-2xl flex flex-wrap gap-4 justify-end">
+                <button id="download-word-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-5 rounded-lg transition shadow">Download as Word</button>
+                <button id="download-sheet-btn" class="bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-5 rounded-lg transition shadow">Download as Sheet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DATA ---
+            // All questions, answers, and metadata extracted from the images.
+            const quizData = [
+                // Exercise 2.1
+                {
+                    exercise: 'Exercise 2.1',
+                    type: 'short-answer',
+                    topic: 'Ceramics',
+                    question: 'What is a ceramic? 🏺',
+                    answer: 'A ceramic is an inorganic, nonmetallic solid made from different elements which was hardened by heating at high temperatures.'
+                },
+                {
+                    exercise: 'Exercise 2.1',
+                    type: 'short-answer',
+                    topic: 'Ceramics',
+                    question: 'Why are ceramic materials used in spacecraft components? 🚀',
+                    answer: 'Ceramic materials have a high melting point and low density, so they prevent the internal aluminum structure of the spacecraft from heat about 800°C of the atmosphere in outer space.'
+                },
+                {
+                    exercise: 'Exercise 2.1',
+                    type: 'flowchart',
+                    topic: 'Ceramics',
+                    question: 'Explain the steps in making glass. 🔍',
+                    steps: [
+                        'Silica, limestone, soda ash, dolomite, and cullet are melted together.',
+                        'Limestone, soda ash, and dolomite turn into oxides, reducing the melting point of silica.',
+                        'All substances are melted and uniformed, making a homogeneous liquid called glass melt.',
+                        'Viscous glass melt is ready to be formed or molded into shape.'
+                    ]
+                },
+                {
+                    exercise: 'Exercise 2.1',
+                    type: 'matching',
+                    topic: 'Ceramics',
+                    question: 'Identify the suitable type of portland cement for each construction work. 🏗️',
+                    items: [
+                        { work: 'Road surfaces or bridges', cement: 'Ordinary portland cement' },
+                        { work: 'Constructions in alkaline conditions', cement: 'High sulphate-resistant cement' },
+                        { work: 'Dams', cement: 'Low-heat portland cement' }
+                    ]
+                },
+                {
+                    exercise: 'Exercise 2.1',
+                    type: 'short-answer',
+                    topic: 'Ceramics',
+                    question: 'Give some examples of ceramic products used in daily life. 🍽️',
+                    answer: 'Some ceramic products used in daily life are such as cups, plates, and switches.'
+                },
+                // Exercise 3.1
+                {
+                    exercise: 'Exercise 3.1',
+                    type: 'short-answer',
+                    topic: 'Composites',
+                    question: 'What is a composite? 🧩',
+                    answer: 'A composite is a material made by combining two or more different materials. The new material yields unique properties that are stronger than those of individual materials.'
+                },
+                {
+                    exercise: 'Exercise 3.1',
+                    type: 'diagram-interpretation',
+                    topic: 'Composites',
+                    question: 'As the figure shown, which material can be the matrix? Which material can be the reinforcement? What are their properties supposed to be to create a composite?',
+                    image: 'A (fibers) + B (block) = Composite',
+                    answer: 'A can be the reinforcement. It is supposed to be strong so that it can support the structure of the composite product. B can be the matrix. It is supposed to be tough to bind the reinforcement and maintain the shape of the composite product.'
+                },
+                {
+                    exercise: 'Exercise 3.1',
+                    type: 'short-answer',
+                    topic: 'Composites',
+                    question: 'Concrete is made up of aggregates, sand, portland cement, and water. Which materials are the matrix and which ones are the reinforcement? 🧱',
+                    answer: 'The paste of water and portland cement is the matrix that binds aggregates and sand together and coats their surface. Aggregates and sand are the reinforcement because they strengthen concrete and help components combine well when concrete hardens.'
+                },
+                // Exercise 4.1
+                {
+                    exercise: 'Exercise 4.1',
+                    type: 'short-answer',
+                    topic: '3Rs',
+                    question: 'Give examples of how you apply the concept of 3Rs in your daily life. ♻️',
+                    answer: 'Reduce: Avoid using disposable plates, spoons, cups, and napkins. Reuse: Use both sides of each paper sheet. Recycle: Buy products that can be recycled such as glass bottles and stainless steel lunch boxes.'
+                },
+                {
+                    exercise: 'Exercise 4.1',
+                    type: 'true-false',
+                    topic: '3Rs & Waste Management',
+                    question: 'Read the statements. Tick (✓) the correct statements and cross out (✗) the incorrect ones.',
+                    statements: [
+                        { text: 'Recycling used plastic into new products is the way of reduction.', correct: false },
+                        { text: 'Using used plastic in good condition again is the way of reuse.', correct: true },
+                        { text: 'Food plastic bags are made from plastic type 2, HDPE.', correct: false },
+                        { text: 'Foam food container are produced by plastic type 6, polystyrene, and can be dropped in the blue bin.', correct: true },
+                        { text: 'Hazardous waste can be thrown away in the yellow bin.', correct: false }
+                    ]
+                },
+                // Fuel-up Test Part A
+                {
+                    exercise: 'Fuel Up Test Part A',
+                    type: 'mcq',
+                    topic: 'Polymers',
+                    question: 'Can thermoset plastics be reshaped into a new product after they set? Why?',
+                    options: [
+                        'Yes, because molecules of thermoset plastics are bounded in branched chains',
+                        'Yes, because molecules of thermoset plastics are bounded in linear chains',
+                        'No, because molecules of thermoset plastics are bounded in cross-linked chains',
+                        'No, because molecules of thermoset plastics are bounded in branched and linear chains'
+                    ],
+                    answer: 'No, because molecules of thermoset plastics are bounded in cross-linked chains'
+                },
+                {
+                    exercise: 'Fuel Up Test Part A',
+                    type: 'mcq',
+                    topic: 'Polymers',
+                    question: 'Which of the following is correct about cellulose acetate?',
+                    options: [
+                        'It is an optical fiber.',
+                        'It is a natural fiber.',
+                        'It is a synthetic fiber.',
+                        'It is a semi-synthetic fiber.'
+                    ],
+                    answer: 'It is a semi-synthetic fiber.'
+                },
+                {
+                    exercise: 'Fuel Up Test Part A',
+                    type: 'mcq',
+                    topic: 'Polymers',
+                    question: 'Which of the following is correct about vulcanization of rubber?',
+                    options: [
+                        'Adding sulfur',
+                        'Adding some alkalis',
+                        'Adding some acids',
+                        'Adding concentrated ammonia'
+                    ],
+                    answer: 'Adding sulfur'
+                },
+                {
+                    exercise: 'Fuel Up Test Part A',
+                    type: 'mcq',
+                    topic: 'Polymers',
+                    question: 'Which of the following natural substances is a copolymer?',
+                    options: ['Protein', 'Cellulose', 'Glycogen', 'Natural rubber'],
+                    answer: 'Protein'
+                },
+                {
+                    exercise: 'Fuel Up Test Part A',
+                    type: 'mcq',
+                    topic: 'Polymers',
+                    question: 'Which of the following monomers is the composition of natural rubber?',
+                    options: ['Propene', 'Propane', 'Isoprene', 'Isopropyl'],
+                    answer: 'Isoprene'
+                },
+                // Fuel-up Test Part B
+                {
+                    exercise: 'Fuel Up Test Part B',
+                    type: 'true-false',
+                    topic: 'Materials Science',
+                    question: 'Read the statements. Tick (✓) the correct statements and cross out (✗) the incorrect ones.',
+                    statements: [
+                        { text: 'Foams, a type of plastics, are made up of a gas phase dispersed in a solid plastic phase.', correct: true },
+                        { text: 'Glass is hard but brittle material, typically transparent or translucent, and made from sand.', correct: true },
+                        { text: 'Some ceramics are soft and can be used to make clothes.', correct: false },
+                        { text: 'Most packaging is made from synthetic rubber.', correct: false },
+                        { text: 'Composites are used in aircraft applications because they are lightweight.', correct: true }
+                    ]
+                },
+                {
+                    exercise: 'Fuel Up Test Part B',
+                    type: 'fill-in-the-blanks',
+                    topic: 'Materials Science',
+                    question: 'Choose the given words and fill in the blanks. ✍️',
+                    words: ['Borosilicate glass', 'Reinforcement', 'Matrix', 'Semi-synthetic fiber', 'Quartz', 'Cement', 'Soda lime glass', 'Limestone', 'Silica'],
+                    sentences: [
+                        { start: 'A major composition in the glass industry', blank: 'Silica' },
+                        { start: 'Polyester mixed with cotton fibers', blank: 'Semi-synthetic fiber' },
+                        { start: 'Material made up of calcium carbonate (CaCO₃), silica (SiO₂), alumina (Al₂O₃), and ferric oxide (Fe₂O₃)', blank: 'Cement' },
+                        { start: 'Material that surrounds and binds together fragments of the other materials', blank: 'Matrix' },
+                        { start: 'Material with resistance to temperature change and is commonly used to make laboratory apparatus', blank: 'Borosilicate glass' }
+                    ]
+                },
+                {
+                    exercise: 'Fuel Up Test Part B',
+                    type: 'short-answer',
+                    topic: 'Polymers',
+                    question: 'What are the properties of natural and synthetic fibers? 🧵',
+                    answer: 'Natural fibers are strong and resistant to heat. They also absorb water well. Synthetic fibers are tough, durable, and resistant to acidity, alkalinity, and wrinkles.'
+                },
+                {
+                    exercise: 'Fuel Up Test Part B',
+                    type: 'short-answer',
+                    topic: 'Ceramics',
+                    question: 'Provide the steps of making ceramics. 🔥',
+                    answer: '1. Prepare raw materials, such as water, clay, kaolin, feldspar, quartz, dickite, dolomite, and some oxides. 2. Form the lump of clay into shape. Slip casting and wheel throwing technique can be used. 3. Fire ware to make it dry, hard, waterproof, and resistant to damage, in a kiln. 4. If you need to cover porous texture, apply a glaze on the ware\'s surface and then fire it again. 5. After cooling down, take the finished ware out of the kiln.'
+                },
+                {
+                    exercise: 'Fuel Up Test Part B',
+                    type: 'short-answer',
+                    topic: 'Waste Management',
+                    question: 'What affect the way we use materials in our daily life? 🤔',
+                    answer: '1. Rise in population increases the demand for basic needs. 2. Most people cannot access to the correct information on waste management. 3. Some people are not aware of environmental impacts. 4. Excess production and uses of unnecessary things lead to a waste problems.'
+                }
+            ];
+
+            // --- STATE ---
+            let currentSlide = 0;
+            let userAnswers = new Array(quizData.length).fill(null);
+            let studentInfo = { name: '', number: '', grade: '' };
+
+            // --- DOM ELEMENTS ---
+            const quizContainer = document.getElementById('quiz-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const finishBtn = document.getElementById('finish-btn');
+            const progressIndicator = document.getElementById('progress-indicator');
+            const studentNameInput = document.getElementById('student-name');
+            const studentNumberInput = document.getElementById('student-number');
+            const studentGradeInput = document.getElementById('student-grade');
+            const reportModal = document.getElementById('report-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const downloadWordBtn = document.getElementById('download-word-btn');
+            const downloadSheetBtn = document.getElementById('download-sheet-btn');
+
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Renders the current slide based on the question type.
+             */
+            const renderSlide = () => {
+                const slideData = quizData[currentSlide];
+                let content = `<div class="w-full">
+                    <p class="text-sm font-bold text-slate-500 mb-1">${slideData.exercise}</p>
+                    <p class="text-sm font-semibold text-indigo-500 mb-2">Topic: ${slideData.topic}</p>
+                    <h3 class="text-xl md:text-2xl font-bold mb-6">${slideData.question}</h3>`;
+
+                switch (slideData.type) {
+                    case 'mcq':
+                        content += '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+                        slideData.options.forEach(option => {
+                            const isSelected = userAnswers[currentSlide] === option ? 'selected' : '';
+                            content += `<button class="option-btn w-full text-left p-4 border-2 border-slate-200 rounded-lg hover:border-indigo-500 ${isSelected}">${option}</button>`;
+                        });
+                        content += '</div>';
+                        break;
+                    case 'short-answer':
+                         content += `<textarea class="short-answer-input w-full p-3 border border-slate-300 rounded-lg h-32 focus:ring-2 focus:ring-indigo-500" placeholder="Type your answer here...">${userAnswers[currentSlide] || ''}</textarea>`;
+                        break;
+                    case 'flowchart':
+                        content += '<div class="space-y-4">';
+                        slideData.steps.forEach((step, index) => {
+                            content += `<div class="flex items-center gap-4">
+                                <div class="bg-indigo-500 text-white rounded-full h-8 w-8 flex-shrink-0 flex items-center justify-center font-bold">${index + 1}</div>
+                                <p class="bg-slate-100 p-3 rounded-lg flex-grow">${step}</p>
+                            </div>`;
+                        });
+                        content += '</div>';
+                        break;
+                    case 'matching':
+                        content += '<div class="space-y-3">';
+                        slideData.items.forEach(item => {
+                            content += `<div class="p-4 bg-slate-100 rounded-lg"><p><strong class="text-indigo-600">${item.work}:</strong> ${item.cement}</p></div>`;
+                        });
+                        content += '</div><p class="text-sm text-slate-500 mt-4">This is an informational slide. Click Next to continue.</p>';
+                        break;
+                    case 'diagram-interpretation':
+                        content += `<div class="bg-gray-200 text-center p-4 rounded-lg mb-4 font-mono text-lg">${slideData.image}</div>`;
+                        content += `<textarea class="short-answer-input w-full p-3 border border-slate-300 rounded-lg h-32 focus:ring-2 focus:ring-indigo-500" placeholder="Type your interpretation here...">${userAnswers[currentSlide] || ''}</textarea>`;
+                        break;
+                    case 'true-false':
+                        content += '<div class="space-y-3">';
+                        slideData.statements.forEach((stmt, index) => {
+                            const userAnswer = userAnswers[currentSlide] ? userAnswers[currentSlide][index] : null;
+                            content += `<div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                <p class="flex-grow">${stmt.text}</p>
+                                <div class="flex gap-2 ml-4">
+                                    <button class="tf-btn p-2 rounded-full border-2 ${userAnswer === true ? 'bg-green-500 border-green-500 text-white' : 'border-slate-300'}" data-index="${index}" data-value="true">✓</button>
+                                    <button class="tf-btn p-2 rounded-full border-2 ${userAnswer === false ? 'bg-red-500 border-red-500 text-white' : 'border-slate-300'}" data-index="${index}" data-value="false">✗</button>
+                                </div>
+                            </div>`;
+                        });
+                        content += '</div>';
+                        break;
+                    case 'fill-in-the-blanks':
+                        content += `<div class="p-4 bg-indigo-50 rounded-lg mb-4 flex flex-wrap gap-2 justify-center">`;
+                        slideData.words.forEach(word => {
+                            content += `<span class="bg-white px-3 py-1 rounded-full shadow-sm text-sm font-medium">${word}</span>`;
+                        });
+                        content += `</div><div class="space-y-4">`;
+                        slideData.sentences.forEach((sentence, index) => {
+                            content += `<div class="flex items-center gap-2">
+                                <p>${index + 1}. ${sentence.start}</p>
+                                <input type="text" class="fib-input flex-grow p-2 border-b-2 border-slate-300 focus:border-indigo-500 outline-none" data-index="${index}" value="${(userAnswers[currentSlide] && userAnswers[currentSlide][index]) || ''}">
+                            </div>`;
+                        });
+                        content += `</div>`;
+                        break;
+                }
+                content += '</div>';
+
+                // Animate transition
+                quizContainer.classList.add('slide-out');
+                setTimeout(() => {
+                    quizContainer.innerHTML = content;
+                    quizContainer.classList.remove('slide-out');
+                    attachEventListenersToSlide();
+                    updateNavigation();
+                }, 300);
+            };
+
+            /**
+             * Attaches event listeners to interactive elements on the current slide.
+             */
+            const attachEventListenersToSlide = () => {
+                const slideData = quizData[currentSlide];
+
+                if (slideData.type === 'mcq') {
+                    document.querySelectorAll('.option-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            userAnswers[currentSlide] = btn.textContent;
+                            // Visually update selection
+                            document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                            btn.classList.add('selected');
+                        });
+                    });
+                } else if (slideData.type === 'short-answer' || slideData.type === 'diagram-interpretation') {
+                     document.querySelector('.short-answer-input').addEventListener('input', (e) => {
+                        userAnswers[currentSlide] = e.target.value;
+                    });
+                } else if (slideData.type === 'true-false') {
+                    document.querySelectorAll('.tf-btn').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const index = parseInt(btn.dataset.index);
+                            const value = btn.dataset.value === 'true';
+                            if (!userAnswers[currentSlide]) {
+                                userAnswers[currentSlide] = new Array(slideData.statements.length).fill(null);
+                            }
+                            userAnswers[currentSlide][index] = value;
+                            renderSlide(); // Re-render to show selection
+                        });
+                    });
+                } else if (slideData.type === 'fill-in-the-blanks') {
+                    document.querySelectorAll('.fib-input').forEach(input => {
+                        input.addEventListener('input', (e) => {
+                            const index = parseInt(e.target.dataset.index);
+                            if (!userAnswers[currentSlide]) {
+                                userAnswers[currentSlide] = new Array(slideData.sentences.length).fill(null);
+                            }
+                            userAnswers[currentSlide][index] = e.target.value;
+                        });
+                    });
+                }
+            };
+            
+            /**
+             * Updates the state of navigation buttons and progress indicator.
+             */
+            const updateNavigation = () => {
+                progressIndicator.textContent = `Question ${currentSlide + 1} of ${quizData.length}`;
+                prevBtn.disabled = currentSlide === 0;
+                
+                if (currentSlide === quizData.length - 1) {
+                    nextBtn.classList.add('hidden');
+                    finishBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.remove('hidden');
+                    finishBtn.classList.add('hidden');
+                }
+            };
+
+            /**
+             * Validates student info and shows an alert if incomplete.
+             */
+            const validateStudentInfo = () => {
+                studentInfo.name = studentNameInput.value.trim();
+                studentInfo.number = studentNumberInput.value.trim();
+                studentInfo.grade = studentGradeInput.value.trim();
+
+                if (!studentInfo.name || !studentInfo.number || !studentInfo.grade) {
+                    // Create a custom message box instead of alert
+                    const messageBox = document.createElement('div');
+                    messageBox.style.position = 'fixed';
+                    messageBox.style.top = '20px';
+                    messageBox.style.left = '50%';
+                    messageBox.style.transform = 'translateX(-50%)';
+                    messageBox.style.backgroundColor = '#ef4444';
+                    messageBox.style.color = 'white';
+                    messageBox.style.padding = '1rem';
+                    messageBox.style.borderRadius = '0.5rem';
+                    messageBox.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)';
+                    messageBox.style.zIndex = '1000';
+                    messageBox.textContent = 'Please fill in your Name, Number, and Grade before finishing. 📝';
+                    document.body.appendChild(messageBox);
+                    setTimeout(() => {
+                        messageBox.remove();
+                    }, 3000);
+                    return false;
+                }
+                return true;
+            };
+
+            /**
+             * Calculates score and generates report data.
+             */
+            const generateReport = () => {
+                let score = 0;
+                let totalPoints = 0;
+                const topicPerformance = {};
+
+                quizData.forEach((slide, index) => {
+                    const userAnswer = userAnswers[index];
+                    let isCorrect = false;
+                    let points = 0;
+                    let totalPossible = 0;
+                    
+                    // Initialize topic if not present
+                    if (!topicPerformance[slide.topic]) {
+                        topicPerformance[slide.topic] = { correct: 0, total: 0 };
+                    }
+
+                    switch (slide.type) {
+                        case 'mcq':
+                            isCorrect = userAnswer && userAnswer.toLowerCase() === slide.answer.toLowerCase();
+                            points = isCorrect ? 1 : 0;
+                            totalPossible = 1;
+                            break;
+                        case 'short-answer':
+                        case 'diagram-interpretation':
+                            // Simple keyword check for auto-grading short answers
+                            const keywords = slide.answer.toLowerCase().split(' ').filter(w => w.length > 3);
+                            let matchedKeywords = 0;
+                            if (userAnswer) {
+                                keywords.forEach(kw => {
+                                    if (userAnswer.toLowerCase().includes(kw)) matchedKeywords++;
+                                });
+                            }
+                            points = (matchedKeywords / keywords.length > 0.5) ? 1 : 0; // Correct if >50% keywords match
+                            totalPossible = 1;
+                            break;
+                        case 'true-false':
+                            slide.statements.forEach((stmt, i) => {
+                                if (userAnswer && userAnswer[i] === stmt.correct) {
+                                    points++;
+                                }
+                            });
+                            totalPossible = slide.statements.length;
+                            break;
+                        case 'fill-in-the-blanks':
+                            slide.sentences.forEach((sentence, i) => {
+                                if (userAnswer && userAnswer[i] && userAnswer[i].toLowerCase().trim() === sentence.blank.toLowerCase().trim()) {
+                                    points++;
+                                }
+                            });
+                            totalPossible = slide.sentences.length;
+                            break;
+                        case 'flowchart':
+                        case 'matching':
+                             // Informational slides don't count towards score
+                            totalPossible = 0;
+                            points = 0;
+                            break;
+                    }
+                    
+                    if (totalPossible > 0) {
+                        score += points;
+                        totalPoints += totalPossible;
+                        topicPerformance[slide.topic].correct += points;
+                        topicPerformance[slide.topic].total += totalPossible;
+                    }
+                });
+
+                const percentage = totalPoints > 0 ? ((score / totalPoints) * 100).toFixed(1) : 0;
+
+                // Determine strengths and weaknesses
+                const strengths = [];
+                const weaknesses = [];
+                for (const topic in topicPerformance) {
+                    const perf = topicPerformance[topic];
+                    if (perf.total > 0) {
+                        const topicPercentage = (perf.correct / perf.total) * 100;
+                        if (topicPercentage >= 75) {
+                            strengths.push(topic);
+                        } else {
+                            weaknesses.push(topic);
+                        }
+                    }
+                }
+
+                // Build report HTML
+                let reportHTML = `
+                    <div id="printable-report">
+                        <div class="text-center mb-6">
+                            <p><strong>Student:</strong> ${studentInfo.name}</p>
+                            <p><strong>Number:</strong> ${studentInfo.number} | <strong>Grade:</strong> ${studentInfo.grade}</p>
+                        </div>
+                        <div class="text-center bg-indigo-100 p-6 rounded-xl mb-8">
+                            <p class="text-lg text-indigo-800">Final Score</p>
+                            <p class="text-5xl font-extrabold text-indigo-600">${score} / ${totalPoints}</p>
+                            <p class="text-3xl font-bold text-indigo-600 mt-2">${percentage}%</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                                <h4 class="font-bold text-lg text-green-800 mb-2">💪 Strengths</h4>
+                                <p>${strengths.length > 0 ? strengths.join(', ') : 'Great effort all around!'}</p>
+                            </div>
+                            <div class="bg-red-50 p-4 rounded-lg border border-red-200">
+                                <h4 class="font-bold text-lg text-red-800 mb-2">📉 Weaknesses</h4>
+                                <p>${weaknesses.length > 0 ? weaknesses.join(', ') : 'No specific weaknesses identified. Keep up the great work!'}</p>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                            <h4 class="font-bold text-lg text-yellow-800 mb-2">💡 Areas for Improvement</h4>
+                            <p>${weaknesses.length > 0 ? `Focus on reviewing the concepts related to ${weaknesses.join(', ')}. Re-read the textbook sections and try the practice questions again.` : 'Continue to practice all topics to solidify your understanding.'}</p>
+                        </div>
+                        <div class="mt-6">
+                            <h4 class="font-bold text-lg mb-2">Reflections</h4>
+                            <textarea class="w-full p-3 border border-slate-300 rounded-lg h-24" placeholder="What did you learn? What was challenging?"></textarea>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('report-content').innerHTML = reportHTML;
+                reportModal.classList.add('active');
+            };
+
+            /**
+             * Converts report data to CSV format and triggers download.
+             */
+            const downloadCSV = () => {
+                const headers = ['Student Name', 'Student Number', 'Grade', 'Score', 'Total Points', 'Percentage', 'Strengths', 'Weaknesses'];
+                const strengths = Array.from(document.querySelectorAll('#printable-report .bg-green-50 p')).map(p => p.textContent).join('; ');
+                const weaknesses = Array.from(document.querySelectorAll('#printable-report .bg-red-50 p')).map(p => p.textContent).join('; ');
+                const scoreText = document.querySelector('#printable-report .text-5xl').textContent.split(' / ');
+                const percentageText = document.querySelector('#printable-report .text-3xl').textContent.replace('%', '');
+
+                const rows = [
+                    studentInfo.name,
+                    studentInfo.number,
+                    studentInfo.grade,
+                    scoreText[0],
+                    scoreText[1],
+                    percentageText,
+                    `"${strengths}"`,
+                    `"${weaknesses}"`
+                ];
+
+                let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + rows.join(",");
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `report_${studentInfo.name.replace(' ', '_')}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            };
+
+            /**
+             * Converts report HTML to a Word document and triggers download.
+             */
+            const downloadWord = () => {
+                const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML to Word Document</title></head><body>`;
+                const footer = "</body></html>";
+                const sourceHTML = header + document.getElementById("printable-report").innerHTML + footer;
+                
+                const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+                const fileDownload = document.createElement("a");
+                document.body.appendChild(fileDownload);
+                fileDownload.href = source;
+                fileDownload.download = `report_${studentInfo.name.replace(' ', '_')}.doc`;
+                fileDownload.click();
+                document.body.removeChild(fileDownload);
+            };
+
+
+            // --- EVENT LISTENERS ---
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < quizData.length - 1) {
+                    currentSlide++;
+                    renderSlide();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    renderSlide();
+                }
+            });
+
+            finishBtn.addEventListener('click', () => {
+                if (validateStudentInfo()) {
+                    generateReport();
+                }
+            });
+            
+            closeModalBtn.addEventListener('click', () => {
+                reportModal.classList.remove('active');
+            });
+
+            downloadSheetBtn.addEventListener('click', downloadCSV);
+            downloadWordBtn.addEventListener('click', downloadWord);
+
+            // --- INITIALIZATION ---
+            renderSlide();
+        });
+    </script>
+</body>
+</html>
